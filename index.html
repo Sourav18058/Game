@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Lightning background effect */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 123, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 123, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(0, 123, 255, 0.05) 0%, transparent 50%);
+            animation: lightning 8s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes lightning {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        .container {
+            background: rgba(20, 20, 20, 0.9);
+            border: 2px solid #00bfff;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 
+                0 0 20px rgba(0, 191, 255, 0.3),
+                0 0 40px rgba(0, 191, 255, 0.1),
+                inset 0 0 20px rgba(0, 191, 255, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(10px);
+            animation: glow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(0, 191, 255, 0.3), 0 0 40px rgba(0, 191, 255, 0.1), inset 0 0 20px rgba(0, 191, 255, 0.1); }
+            to { box-shadow: 0 0 30px rgba(0, 191, 255, 0.5), 0 0 60px rgba(0, 191, 255, 0.2), inset 0 0 30px rgba(0, 191, 255, 0.2); }
+        }
+
+        h1 {
+            color: #00bfff;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+            text-shadow: 
+                0 0 10px #00bfff,
+                0 0 20px #00bfff,
+                0 0 30px #00bfff;
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { text-shadow: 0 0 10px #00bfff, 0 0 20px #00bfff, 0 0 30px #00bfff; }
+            to { text-shadow: 0 0 15px #00bfff, 0 0 25px #00bfff, 0 0 35px #00bfff, 0 0 45px #00bfff; }
+        }
+
+        .creator {
+            color: #00bfff;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            font-style: italic;
+            text-shadow: 0 0 5px #00bfff;
+            animation: creatorPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes creatorPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .status {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #00bfff;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00bfff;
+            animation: statusFlicker 4s ease-in-out infinite;
+        }
+
+        @keyframes statusFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px auto;
+            max-width: 300px;
+            position: relative;
+        }
+
+        .cell {
+            width: 80px;
+            height: 80px;
+            background: rgba(30, 30, 30, 0.8);
+            border: 2px solid #00bfff;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #00bfff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cell::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(0, 191, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        .cell:hover::before {
+            opacity: 1;
+            animation: lightningEffect 0.5s ease-out;
+        }
+
+        @keyframes lightningEffect {
+            0% { transform: rotate(45deg) translateX(-100%); }
+            100% { transform: rotate(45deg) translateX(100%); }
+        }
+
+        .cell:hover {
+            background: rgba(0, 191, 255, 0.1);
+            transform: scale(1.05);
+            box-shadow: 
+                0 0 15px rgba(0, 191, 255, 0.5),
+                inset 0 0 15px rgba(0, 191, 255, 0.2);
+        }
+
+        .cell.x {
+            color: #ff4757;
+            text-shadow: 0 0 10px #ff4757;
+        }
+
+        .cell.o {
+            color: #00bfff;
+            text-shadow: 0 0 10px #00bfff;
+        }
+
+        .cell.winning {
+            background: rgba(0, 191, 255, 0.3);
+            color: white;
+            animation: winningPulse 0.6s ease-in-out infinite;
+            box-shadow: 
+                0 0 20px rgba(0, 191, 255, 0.8),
+                inset 0 0 20px rgba(0, 191, 255, 0.4);
+        }
+
+        @keyframes winningPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .restart-btn {
+            background: linear-gradient(45deg, #00bfff, #0099cc);
+            color: white;
+            border: 2px solid #00bfff;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .restart-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .restart-btn:hover::before {
+            left: 100%;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 10px 20px rgba(0, 191, 255, 0.3),
+                0 0 30px rgba(0, 191, 255, 0.5);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            background: rgba(30, 30, 30, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #00bfff;
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.2);
+        }
+
+        .score-item {
+            text-align: center;
+            position: relative;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #00bfff;
+            margin-bottom: 5px;
+            text-shadow: 0 0 5px #00bfff;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00bfff;
+            text-shadow: 0 0 10px #00bfff;
+            animation: scoreGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes scoreGlow {
+            from { text-shadow: 0 0 10px #00bfff; }
+            to { text-shadow: 0 0 15px #00bfff, 0 0 25px #00bfff; }
+        }
+
+        .x-score .score-value {
+            color: #ff4757;
+            text-shadow: 0 0 10px #ff4757;
+        }
+
+        .o-score .score-value {
+            color: #00bfff;
+            text-shadow: 0 0 10px #00bfff;
+        }
+
+        .tie-score .score-value {
+            color: #ffa502;
+            text-shadow: 0 0 10px #ffa502;
+        }
+
+        /* Floating particles effect */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00bfff;
+            border-radius: 50%;
+            animation: float 6s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .cell {
+                width: 70px;
+                height: 70px;
+                font-size: 2rem;
+            }
+
+            .status {
+                font-size: 1.2rem;
+            }
+
+            .score-board {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .cell {
+                width: 60px;
+                height: 60px;
+                font-size: 1.8rem;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <h1>⚡ Tic-Tac-Toe ⚡</h1>
+        <div class="creator">Created by Sourav Mondal</div>
+        
+        <div class="status" id="status">Player X's turn</div>
+        
+        <div class="score-board">
+            <div class="score-item x-score">
+                <div class="score-label">Player X</div>
+                <div class="score-value" id="x-score">0</div>
+            </div>
+            <div class="score-item tie-score">
+                <div class="score-label">Ties</div>
+                <div class="score-value" id="tie-score">0</div>
+            </div>
+            <div class="score-item o-score">
+                <div class="score-label">Player O</div>
+                <div class="score-value" id="o-score">0</div>
+            </div>
+        </div>
+
+        <div class="game-board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+
+        <button class="restart-btn" id="restart">New Game</button>
+    </div>
+
+    <script>
+        class TicTacToe {
+            constructor() {
+                this.board = Array(9).fill('');
+                this.currentPlayer = 'X';
+                this.gameActive = true;
+                this.scores = { X: 0, O: 0, tie: 0 };
+                
+                this.initializeGame();
+                this.createParticles();
+            }
+
+            createParticles() {
+                const particlesContainer = document.getElementById('particles');
+                const particleCount = 50;
+
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 6 + 's';
+                    particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                    particlesContainer.appendChild(particle);
+                }
+            }
+
+            initializeGame() {
+                this.board = Array(9).fill('');
+                this.currentPlayer = 'X';
+                this.gameActive = true;
+                
+                this.updateStatus();
+                this.updateBoard();
+                this.clearWinningCells();
+            }
+
+            makeMove(index) {
+                if (this.board[index] === '' && this.gameActive) {
+                    this.board[index] = this.currentPlayer;
+                    
+                    // Add lightning effect to the clicked cell
+                    this.addLightningEffect(index);
+                    
+                    if (this.checkWin()) {
+                        this.handleWin();
+                    } else if (this.checkTie()) {
+                        this.handleTie();
+                    } else {
+                        this.currentPlayer = this.currentPlayer === 'X' ? 'O' : 'X';
+                        this.updateStatus();
+                    }
+                    
+                    this.updateBoard();
+                }
+            }
+
+            addLightningEffect(index) {
+                const cell = document.querySelector(`[data-index="${index}"]`);
+                cell.style.animation = 'lightningEffect 0.5s ease-out';
+                setTimeout(() => {
+                    cell.style.animation = '';
+                }, 500);
+            }
+
+            checkWin() {
+                const winConditions = [
+                    [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+                    [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+                    [0, 4, 8], [2, 4, 6] // Diagonals
+                ];
+
+                return winConditions.some(condition => {
+                    const [a, b, c] = condition;
+                    return this.board[a] && 
+                           this.board[a] === this.board[b] && 
+                           this.board[a] === this.board[c];
+                });
+            }
+
+            checkTie() {
+                return this.board.every(cell => cell !== '');
+            }
+
+            handleWin() {
+                this.gameActive = false;
+                this.scores[this.currentPlayer]++;
+                this.updateScores();
+                this.updateStatus(`Player ${this.currentPlayer} wins! ⚡`);
+                this.highlightWinningCells();
+                this.createVictoryEffect();
+            }
+
+            handleTie() {
+                this.gameActive = false;
+                this.scores.tie++;
+                this.updateScores();
+                this.updateStatus("It's a tie! ⚡");
+            }
+
+            createVictoryEffect() {
+                // Create additional lightning particles for victory
+                for (let i = 0; i < 10; i++) {
+                    setTimeout(() => {
+                        const particle = document.createElement('div');
+                        particle.className = 'particle';
+                        particle.style.left = Math.random() * 100 + '%';
+                        particle.style.animationDuration = '1s';
+                        document.getElementById('particles').appendChild(particle);
+                        
+                        setTimeout(() => {
+                            particle.remove();
+                        }, 1000);
+                    }, i * 100);
+                }
+            }
+
+            highlightWinningCells() {
+                const winConditions = [
+                    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                    [0, 4, 8], [2, 4, 6]
+                ];
+
+                for (let condition of winConditions) {
+                    const [a, b, c] = condition;
+                    if (this.board[a] && 
+                        this.board[a] === this.board[b] && 
+                        this.board[a] === this.board[c]) {
+                        
+                        condition.forEach(index => {
+                            const cell = document.querySelector(`[data-index="${index}"]`);
+                            cell.classList.add('winning');
+                        });
+                        break;
+                    }
+                }
+            }
+
+            clearWinningCells() {
+                document.querySelectorAll('.cell').forEach(cell => {
+                    cell.classList.remove('winning');
+                });
+            }
+
+            updateBoard() {
+                document.querySelectorAll('.cell').forEach((cell, index) => {
+                    cell.textContent = this.board[index];
+                    cell.className = `cell ${this.board[index].toLowerCase()}`;
+                });
+            }
+
+            updateStatus(message = null) {
+                const status = document.getElementById('status');
+                if (message) {
+                    status.textContent = message;
+                } else {
+                    status.textContent = `Player ${this.currentPlayer}'s turn`;
+                }
+            }
+
+            updateScores() {
+                document.getElementById('x-score').textContent = this.scores.X;
+                document.getElementById('o-score').textContent = this.scores.O;
+                document.getElementById('tie-score').textContent = this.scores.tie;
+            }
+
+            restart() {
+                this.initializeGame();
+            }
+        }
+
+        // Initialize the game
+        const game = new TicTacToe();
+
+        // Event listeners
+        document.getElementById('board').addEventListener('click', (e) => {
+            if (e.target.classList.contains('cell')) {
+                const index = parseInt(e.target.getAttribute('data-index'));
+                game.makeMove(index);
+            }
+        });
+
+        document.getElementById('restart').addEventListener('click', () => {
+            game.restart();
+        });
+
+        // Enhanced load animation
+        window.addEventListener('load', () => {
+            document.querySelector('.container').style.opacity = '0';
+            document.querySelector('.container').style.transform = 'translateY(20px) scale(0.9)';
+            
+            setTimeout(() => {
+                document.querySelector('.container').style.transition = 'all 0.8s ease';
+                document.querySelector('.container').style.opacity = '1';
+                document.querySelector('.container').style.transform = 'translateY(0) scale(1)';
+            }, 100);
+        });
+    </script>
+</body>
+</html> 
